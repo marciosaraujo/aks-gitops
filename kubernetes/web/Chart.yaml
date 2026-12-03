@@ -1,0 +1,4 @@
+apiVersion: v2
+name: web
+description: Demo workload for the AKS spoke
+version: 0.1.0

@@ -1,0 +1,16 @@
+# No defaults for the Azure values: Terraform supplies them through the Argo CD Application,
+# and rendering fails if one is missing.
+image: mcr.microsoft.com/azurelinux/distroless/python:3.12-nonroot@sha256:1b57a56fcef3012f53c5b4f5c78079bc293b47ea770a87c30bf0f7dc512b28ff
+
+serviceAccount:
+  name: web
+  clientId: ""
+
+keyVault:
+  name: ""
+  tenantId: ""
+  secret: ""
+
+gateway:
+  ip: ""
+  subnet: ""
