@@ -8,10 +8,6 @@ mock_provider "azurerm" {
 
 mock_provider "azapi" {}
 
-variables {
-  allowed_cidrs = ["203.0.113.10/32"]
-}
-
 run "survives_a_zone_loss" {
   command = apply
 
@@ -42,6 +38,11 @@ run "stays_behind_the_hub" {
   assert {
     condition     = azurerm_firewall_policy_rule_collection_group.aks.firewall_policy_id == data.azurerm_firewall.hub.firewall_policy_id
     error_message = "The rules must go into the policy the hub firewall uses."
+  }
+
+  assert {
+    condition     = length(azurerm_firewall_policy_rule_collection_group.aks.nat_rule_collection) == 0
+    error_message = "The firewall must not publish the app: it would skip TLS and the WAF."
   }
 
   assert {
@@ -82,24 +83,14 @@ run "terraform_and_the_chart_agree" {
   }
 
   assert {
-    condition     = azurerm_firewall_policy_rule_collection_group.aks.nat_rule_collection[0].rule[0].translated_address == yamldecode(output.argocd_application).spec.source.helm.valuesObject.gateway.ip
-    error_message = "The firewall must forward to the address the Gateway asks for."
+    condition     = yamldecode(output.argocd_application).spec.source.helm.valuesObject.gateway.ip == cidrhost(local.gateway_cidr, 4)
+    error_message = "The azure-app-gateway lab sends traffic to this address of the gateway subnet."
   }
 
   assert {
     condition     = fileexists("../${yamldecode(output.argocd_application).spec.source.path}/Chart.yaml")
     error_message = "Argo CD must point to a chart that exists."
   }
-}
-
-run "rejects_open_access" {
-  command = plan
-
-  variables {
-    allowed_cidrs = ["0.0.0.0/0"]
-  }
-
-  expect_failures = [var.allowed_cidrs]
 }
 
 run "rejects_pinned_patch_version" {

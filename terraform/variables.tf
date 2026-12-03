@@ -15,16 +15,6 @@ variable "hub_project" {
   default     = "azplat"
 }
 
-variable "allowed_cidrs" {
-  type        = list(string)
-  description = "Public ranges allowed to reach the app, for example [\"203.0.113.10/32\"]."
-
-  validation {
-    condition     = length(var.allowed_cidrs) > 0 && alltrue([for c in var.allowed_cidrs : can(cidrhost(c, 0)) && !endswith(c, "/0")])
-    error_message = "Provide at least one valid CIDR. /0 is rejected: the lab serves plain HTTP and must not be open to everyone."
-  }
-}
-
 variable "kubernetes_version" {
   type        = string
   description = "Minor version. Patches are applied automatically."
