@@ -16,11 +16,6 @@ data "azurerm_firewall" "hub" {
   resource_group_name = local.hub_resource_group
 }
 
-data "azurerm_public_ip" "firewall" {
-  name                = "pip-${var.hub_project}-firewall-data"
-  resource_group_name = local.hub_resource_group
-}
-
 data "azurerm_log_analytics_workspace" "hub" {
   name                = "log-${var.hub_project}"
   resource_group_name = local.hub_resource_group

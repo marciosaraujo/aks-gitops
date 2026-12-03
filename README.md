@@ -8,7 +8,7 @@ I built it as a study lab, to show how I design a cluster and where I draw the l
 
 ```mermaid
 flowchart LR
-  user([Allowed IPs]) -->|8080| fw
+  agw([azure-app-gateway lab<br/>HTTPS and WAF]) --> fw
   subgraph hub[Hub, from azure-platform]
     fw[Azure Firewall]
   end
@@ -18,7 +18,7 @@ flowchart LR
     csi[Secrets driver<br/>on each node] -->|mounts secret| pods
     csi -->|Workload Identity| pe[Private Endpoint]
   end
-  fw -->|DNAT over peering| gw
+  fw -->|over peering| gw
   pe --> kv[(Key Vault)]
   argo -.->|default route| fw
   fw -.->|allowlist| net([GitHub, Microsoft registry])
@@ -102,7 +102,6 @@ From `terraform/`:
 
 ```bash
 cp backend.hcl.example backend.hcl             # fill in
-cp terraform.tfvars.example terraform.tfvars   # fill in
 terraform init -backend-config=backend.hcl
 terraform plan -out=lab.tfplan
 terraform apply lab.tfplan
@@ -115,10 +114,10 @@ terraform output -raw argocd_application > application.yaml
 az aks command invoke -g "$(terraform output -raw resource_group)" -n "$(terraform output -raw cluster)" --command "kubectl apply -f application.yaml" --file application.yaml
 ```
 
-Check which pod, node and zone answered. `secret_loaded` must be `true`:
+The app is reachable once [azure-app-gateway](https://github.com/marciosaraujo/azure-app-gateway) is deployed. Use the host name you chose there. The answer says which pod, node and zone replied, and `secret_loaded` must be `true`:
 
 ```bash
-curl "$(terraform output -raw url)/"
+curl https://aks.lab.example.com/
 ```
 
 Destroy this lab before the hub:
@@ -129,10 +128,11 @@ terraform destroy
 
 ## Known limits
 
-- HTTP only, so access is restricted to `allowed_cidrs`. TLS would come from a certificate in Key Vault attached to the Gateway.
+- The cluster's Gateway speaks HTTP inside the private network. TLS ends at the Application Gateway.
 - Argo CD has no single sign-on or ingress here. Its UI would be reached with a port-forward.
 
 ## Related labs
 
 - [azure-platform](https://github.com/marciosaraujo/azure-platform): the hub this cluster plugs into.
+- [azure-app-gateway](https://github.com/marciosaraujo/azure-app-gateway): the HTTPS entry, with a web application firewall, for this app and the VMs of the hub lab.
 - [aks-monitoring](https://github.com/marciosaraujo/aks-monitoring): service level objectives, alerts, dashboard and runbook for the app in this cluster.

@@ -78,12 +78,6 @@ mock_data "azurerm_firewall" {
   }
 }
 
-mock_data "azurerm_public_ip" {
-  defaults = {
-    ip_address = "198.51.100.1"
-  }
-}
-
 mock_data "azurerm_log_analytics_workspace" {
   defaults = {
     id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-hub/providers/Microsoft.OperationalInsights/workspaces/log"
