@@ -132,6 +132,7 @@ terraform destroy
 - HTTP only, so access is restricted to `allowed_cidrs`. TLS would come from a certificate in Key Vault attached to the Gateway.
 - Argo CD has no single sign-on or ingress here. Its UI would be reached with a port-forward.
 
-## Next
+## Related labs
 
-Prometheus, Grafana and SLO alerts for the cluster.
+- [azure-platform](https://github.com/marciosaraujo/azure-platform): the hub this cluster plugs into.
+- [aks-monitoring](https://github.com/marciosaraujo/aks-monitoring): service level objectives, alerts, dashboard and runbook for the app in this cluster.

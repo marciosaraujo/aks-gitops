@@ -107,6 +107,10 @@ resource "azurerm_kubernetes_cluster" "this" {
     secret_rotation_enabled = true
   }
 
+  # Installs the managed Prometheus agent. Where the metrics go is decided in
+  # https://github.com/marciosaraujo/aks-monitoring
+  monitor_metrics {}
+
   # Nodes pull images and register through the firewall on first boot.
   depends_on = [
     azurerm_firewall_policy_rule_collection_group.aks,
